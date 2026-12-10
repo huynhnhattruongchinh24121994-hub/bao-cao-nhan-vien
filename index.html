@@ -1,24 +1,25 @@
 
+<script>
 async function sendReport(reportContent) {
   try {
-    // 1. Kiểm tra nội dung báo cáo
+    // Kiểm tra nội dung báo cáo
     if (!reportContent || !reportContent.trim()) {
       alert("Vui lòng nhập nội dung báo cáo!");
       return;
     }
 
-    // 2. Kiểm tra người dùng đăng nhập
+    // Kiểm tra đăng nhập Supabase
     const {
       data: { user },
       error: authError
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      alert("Phiên đăng nhập hết hạn. Vui lòng đăng nhập lại!");
+      alert("Vui lòng đăng nhập lại!");
       return;
     }
 
-    // 3. Chuẩn bị dữ liệu báo cáo
+    // Chuẩn bị dữ liệu
     const reportData = {
       employee_id: user.id,
       employee_name:
@@ -29,33 +30,30 @@ async function sendReport(reportContent) {
       content: reportContent.trim()
     };
 
-    // 4. Gửi báo cáo lên Supabase
-    const { data, error } = await supabase
+    // Gửi báo cáo vào Supabase
+    const { error } = await supabase
       .from("employee_reports")
-      .insert(reportData)
-      .select();
+      .insert(reportData);
 
     if (error) {
-      console.error("Lỗi Supabase:", error);
+      console.error("Supabase error:", error);
       alert("Không thể gửi báo cáo: " + error.message);
       return;
     }
 
-    // 5. Thông báo thành công
+    // Thông báo thành công
     alert("Gửi báo cáo thành công!");
 
-    // 6. Xóa nội dung ô nhập nếu có
-    const reportInput = document.getElementById("reportContent");
-    if (reportInput) {
-      reportInput.value = "";
+    // Xóa nội dung nhập
+    const input = document.getElementById("reportContent");
+    if (input) {
+      input.value = "";
     }
 
-    return data;
-
   } catch (err) {
-    console.error("Lỗi gửi báo cáo:", err);
-    alert("Có lỗi xảy ra: " + (err.message || err));
+    console.error("Lỗi:", err);
+    alert("Có lỗi xảy ra: " + err.message);
   }
 }
-
+</script>
 
